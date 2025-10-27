@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PlayPro — Sports Shop</title>
+  <meta name="description" content="Modern minimal sports shop template — footballs, jerseys, cricket bats, NBA kits and more." />
+  <style>
+    :root{
+      --bg:#fbfbfb; --card:#ffffff; --muted:#6b7280; --accent:#0f172a; --primary:#0ea5a4; --glass: rgba(255,255,255,0.6);
+      --shadow: 0 6px 18px rgba(12,15,20,0.06);
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--accent);}
+    a{color:inherit;text-decoration:none}
+
+    /* Layout */
+    .container{max-width:1160px;margin:36px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#38bdf8);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:var(--shadow)}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{padding:8px 12px;border-radius:10px;font-weight:600;color:var(--muted)}
+    nav a.active{color:var(--accent);background:transparent}
+
+    /* Search & controls */
+    .controls{display:flex;gap:12px;align-items:center;margin-top:20px}
+    .search{flex:1;display:flex;align-items:center;background:var(--card);padding:10px;border-radius:12px;box-shadow:var(--shadow)}
+    .search input{border:0;outline:none;font-size:15px;background:transparent;margin-left:10px;width:100%}
+    .filters{display:flex;gap:8px}
+    .btn{background:var(--primary);color:white;padding:10px 12px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .ghost{background:transparent;border:1px solid rgba(15,23,42,0.06);padding:10px 12px;border-radius:10px}
+
+    /* Grid */
+    .main{display:grid;grid-template-columns:260px 1fr;gap:22px;margin-top:24px}
+    .panel{background:var(--card);padding:16px;border-radius:14px;box-shadow:var(--shadow)}
+    .sidebar h4{margin:0 0 12px 0}
+    .categories{display:flex;flex-direction:column;gap:8px}
+    .cat{padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted)}
+    .cat.active{background:var(--glass);color:var(--accent)}
+    .price-range{display:flex;gap:8px}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card{background:var(--card);padding:14px;border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+
+    .thumb{height:150px;border-radius:10px;background-size:cover;background-position:center}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .title{font-weight:700}
+    .price{font-weight:800}
+    .actions{display:flex;gap:8px}
+    .small{padding:8px 10px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .outline{background:transparent;border:1px solid rgba(15,23,42,0.06)}
+
+    /* Cart sidebar */
+    .cart-btn{position:relative}
+    .badge{position:absolute;top:-6px;right:-6px;background:#ef4444;color:white;border-radius:999px;padding:4px 7px;font-size:12px}
+    .cart-side{position:fixed;right:20px;top:80px;width:340px;max-height:70vh;overflow:auto;padding:14px;border-radius:12px;background:var(--card);box-shadow:0 18px 48px rgba(2,6,23,0.12);display:none}
+    .cart-side.show{display:block}
+    .cart-item{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(15,23,42,0.04)}
+    .cart-item .ci-thumb{width:56px;height:56px;border-radius:8px;background-size:cover;background-position:center}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.4);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-backdrop.show{display:flex}
+    .modal{width:100%;max-width:820px;background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+    .modal .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .modal .big-img{height:320px;border-radius:10px;background-size:cover;background-position:center}
+
+    /* footer */
+    footer{margin-top:36px;text-align:center;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:900px){.main{grid-template-columns:1fr}.sidebar{order:2}.cart-side{right:10px;left:10px;width:auto}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">PP</div>
+        <div>
+          <div style="font-weight:800;font-size:18px">PlayPro</div>
+          <div style="font-size:12px;color:var(--muted)">Modern minimal sports store</div>
+        </div>
+      </div>
+      <nav>
+        <a class="active">Home</a>
+        <a>Shop</a>
+        <a>About</a>
+        <a>Contact</a>
+        <button class="btn cart-btn" id="openCart">Cart <span class="badge" id="cartCount">0</span></button>
+      </nav>
+    </header>
+
+    <div class="controls">
+      <div class="search panel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input type="search" id="search" placeholder="Search products, e.g. cricket bat, jersey, ball...">
+      </div>
+      <div class="filters">
+        <select id="sort" class="ghost">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+        </select>
+        <button class="ghost" id="clearFilters">Clear</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <aside class="sidebar panel">
+        <h4>Categories</h4>
+        <div class="categories" id="categories">
+          <!-- categories injected -->
+        </div>
+
+        <div style="height:12px"></div>
+        <h4>Price</h4>
+        <div class="price-range">
+          <input type="number" id="minPrice" placeholder="Min" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)">
+          <input type="number" id="maxPrice" placeholder="Max" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)">
+        </div>
+        <div style="height:12px"></div>
+        <button class="btn" id="applyPrice">Apply</button>
+      </aside>
+
+      <section>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:800;font-size:20px">All Products</div>
+              <div style="color:var(--muted);font-size:13px">Quality gear for every sport — football, cricket, basketball & more</div>
+            </div>
+            <div style="color:var(--muted);font-weight:700" id="resultsSummary">Showing 0 products</div>
+          </div>
+
+          <div style="margin-top:14px" class="product-grid" id="productGrid">
+            <!-- products injected -->
+          </div>
+        </div>
+
+        <footer>
+          © <span id="year"></span> PlayPro • Built with ❤️
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <!-- Cart sidebar -->
+  <aside class="cart-side panel" id="cartSide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:800">Your Cart</div>
+      <button class="ghost" id="closeCart">Close</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:800">
+      <div>Total</div>
+      <div id="cartTotal">$0.00</div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn" id="checkout">Checkout</button>
+      <button class="outline small" id="clearCartBtn">Clear</button>
+    </div>
+  </aside>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div id="modalTitle" style="font-weight:800;font-size:18px">Product</div>
+        <button class="ghost" id="closeModal">Close</button>
+      </div>
+      <div style="height:12px"></div>
+      <div class="modal-grid">
+        <div>
+          <div class="big-img" id="modalImg"></div>
+        </div>
+        <div>
+          <div style="font-weight:900;font-size:20px" id="modalName">Name</div>
+          <div style="color:var(--muted);margin-top:6px" id="modalCategory">Category</div>
+          <div style="margin-top:12px;font-weight:800;font-size:18px" id="modalPrice">$0.00</div>
+          <div style="margin-top:12px;color:var(--muted)" id="modalDesc">Description goes here</div>
+
+          <div style="margin-top:18px;display:flex;gap:8px;align-items:center">
+            <input type="number" id="modalQty" value="1" min="1" style="width:76px;padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)">
+            <button class="btn" id="addToCartModal">Add to cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample product data
+    const PRODUCTS = [
+      {id:1,name:'Pro Match Football',category:'Football',price:29.99,img:'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=1'},
+      {id:2,name:'Club Replica Jersey (Red)',category:'Jersey',price:54.99,img:'https://images.unsplash.com/photo-1603205821011-a9a2b4b7f3a8?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=2'},
+      {id:3,name:'Elite Cricket Bat',category:'Cricket',price:129.00,img:'https://images.unsplash.com/photo-1597645587822-e99fa5d45d25?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=3'},
+      {id:4,name:'Cricket Ball (Red)',category:'Cricket',price:12.50,img:'https://images.unsplash.com/photo-1540333606607-2f8c1b1a1d25?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=4'},
+      {id:5,name:'Protective Pads Set',category:'Safeguards',price:39.99,img:'https://images.unsplash.com/photo-1616628189924-2e3dd2b1b1a6?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=5'},
+      {id:6,name:'NBA Swingman Kit',category:'NBA Kits',price:79.00,img:'https://images.unsplash.com/photo-1604147706283-8b2b27a9b8da?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=6'},
+      {id:7,name:'Training Cones (10 pack)',category:'Accessories',price:9.99,img:'https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=7'},
+      {id:8,name:'Street Basketball',category:'Basketball',price:24.00,img:'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=8'},
+    ];
+
+    // App state
+    let state = {
+      q:'', category:null, products:PRODUCTS.slice(), cart:{}, minPrice:null, maxPrice:null, sort:'featured'
+    }
+
+    // Helpers
+    const el = id => document.getElementById(id);
+    const format = v => '$' + v.toFixed(2);
+
+    // Init
+    function init(){
+      el('year').textContent = new Date().getFullYear();
+      renderCategories();
+      renderProducts();
+      attachEvents();
+      updateCartUI();
+    }
+
+    function renderCategories(){
+      const cats = Array.from(new Set(PRODUCTS.map(p=>p.category)));
+      const container = el('categories');
+      container.innerHTML = '';
+      const all = document.createElement('div'); all.className='cat active'; all.textContent='All'; all.onclick = ()=>{state.category=null; document.querySelectorAll('.cat').forEach(n=>n.classList.remove('active')); all.classList.add('active'); renderProducts()};
+      container.appendChild(all);
+      cats.forEach(c=>{
+        const d = document.createElement('div'); d.className='cat'; d.textContent=c; d.onclick = ()=>{state.category=c; document.querySelectorAll('.cat').forEach(n=>n.classList.remove('active')); d.classList.add('active'); renderProducts()};
+        container.appendChild(d);
+      })
+    }
+
+    function renderProducts(){
+      let list = PRODUCTS.slice();
+      // search
+      if(state.q) list = list.filter(p=>p.name.toLowerCase().includes(state.q.toLowerCase()) || p.category.toLowerCase().includes(state.q.toLowerCase()));
+      // category
+      if(state.category) list = list.filter(p=>p.category===state.category);
+      // price
+      if(state.minPrice!=null) list = list.filter(p=>p.price >= state.minPrice);
+      if(state.maxPrice!=null) list = list.filter(p=>p.price <= state.maxPrice);
+      // sort
+      if(state.sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+      if(state.sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+
+      state.products = list;
+      el('resultsSummary').textContent = `Showing ${list.length} product${list.length!==1?'s':''}`;
+
+      const grid = el('productGrid'); grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <div class="thumb" style="background-image:url('${p.img}')" aria-hidden></div>
+          <div style="flex:1">
+            <div class="meta"><div class="title">${p.name}</div><div class="price">${format(p.price)}</div></div>
+            <div style="color:var(--muted);font-size:13px;margin-top:6px">${p.category}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <div class="actions">
+              <button class="small outline" data-id="${p.id}" data-action="view">View</button>
+              <button class="small" data-id="${p.id}" data-action="add">Add</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      })
+
+      // wire buttons
+      document.querySelectorAll('[data-action="view"]').forEach(btn=>btn.addEventListener('click',e=>openModal(getById(parseInt(e.currentTarget.dataset.id)))));
+      document.querySelectorAll('[data-action="add"]').forEach(btn=>btn.addEventListener('click',e=>addToCart(getById(parseInt(e.currentTarget.dataset.id)),1)));
+    }
+
+    function getById(id){return PRODUCTS.find(p=>p.id===id)}
+
+    function attachEvents(){
+      el('search').addEventListener('input', e=>{state.q = e.target.value; renderProducts()});
+      el('sort').addEventListener('change', e=>{state.sort = e.target.value; renderProducts()});
+      el('applyPrice').addEventListener('click', ()=>{ const min = parseFloat(el('minPrice').value); const max = parseFloat(el('maxPrice').value); state.minPrice = isNaN(min)?null:min; state.maxPrice = isNaN(max)?null:max; renderProducts(); });
+      el('clearFilters').addEventListener('click', ()=>{ state.q=''; state.category=null; document.querySelectorAll('.cat').forEach(n=>n.classList.remove('active')); document.querySelector('.cat').classList.add('active'); el('search').value=''; el('minPrice').value=''; el('maxPrice').value=''; state.minPrice=null; state.maxPrice=null; state.sort='featured'; el('sort').value='featured'; renderProducts(); });
+
+      // cart UI
+      el('openCart').addEventListener('click', ()=>{el('cartSide').classList.toggle('show')});
+      el('closeCart').addEventListener('click', ()=>{el('cartSide').classList.remove('show')});
+      el('checkout').addEventListener('click', ()=>{alert('Checkout — implement payment integration.');});
+      el('clearCartBtn').addEventListener('click', ()=>{state.cart={}; updateCartUI();});
+
+      // modal
+      el('closeModal').addEventListener('click', closeModal);
+      el('modalBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='modalBackdrop') closeModal(); });
+      el('addToCartModal').addEventListener('click', ()=>{ const id = el('addToCartModal').dataset.id; const qty = parseInt(el('modalQty').value)||1; addToCart(getById(parseInt(id)), qty); closeModal(); });
+
+      // cart open count from badge
+      // keyboard shortcut for cart (c)
+      window.addEventListener('keydown', e=>{ if(e.key.toLowerCase()==='c') el('cartSide').classList.toggle('show'); });
+
+      // initialize results
+      el('year').textContent = new Date().getFullYear();
+    }
+
+    // Modal
+    function openModal(product){
+      el('modalTitle').textContent = product.name;
+      el('modalName').textContent = product.name;
+      el('modalCategory').textContent = product.category;
+      el('modalDesc').textContent = product.description || 'High quality product for sport use.';
+      el('modalPrice').textContent = format(product.price);
+      el('modalImg').style.backgroundImage = `url('${product.img}')`;
+      el('modalBackdrop').classList.add('show');
+      el('addToCartModal').dataset.id = product.id;
+      el('modalQty').value = 1;
+    }
+    function closeModal(){ el('modalBackdrop').classList.remove('show'); }
+
+    // Cart logic
+    function addToCart(product, qty=1){
+      if(!product) return;
+      const id = product.id;
+      if(!state.cart[id]) state.cart[id] = {...product, qty:0};
+      state.cart[id].qty += qty;
+      updateCartUI();
+      // subtle toast
+      showToast(`${product.name} added to cart (x${qty})`);
+    }
+    function updateCartUI(){
+      const items = Object.values(state.cart);
+      el('cartItems').innerHTML = items.length? items.map(it=>`
+        <div class="cart-item">
+          <div class="ci-thumb" style="background-image:url('${it.img}')"></div>
+          <div style="flex:1">
+            <div style="font-weight:800">${it.name}</div>
+            <div style="color:var(--muted);font-size:13px">${format(it.price)} × ${it.qty}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800">${format(it.price * it.qty)}</div>
+            <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">
+              <button class="outline small" data-id="${it.id}" data-action="dec">-</button>
+              <button class="outline small" data-id="${it.id}" data-action="inc">+</button>
+              <button class="outline small" data-id="${it.id}" data-action="rem">×</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div style="color:var(--muted);padding:8px">Cart is empty</div>';
+
+      // attach cart controls
+      document.querySelectorAll('[data-action="inc"]').forEach(b=>b.addEventListener('click', e=>{ const id = parseInt(e.currentTarget.dataset.id); state.cart[id].qty++; updateCartUI(); }));
+      document.querySelectorAll('[data-action="dec"]').forEach(b=>b.addEventListener('click', e=>{ const id = parseInt(e.currentTarget.dataset.id); state.cart[id].qty = Math.max(0, state.cart[id].qty-1); if(state.cart[id].qty===0) delete state.cart[id]; updateCartUI(); }));
+      document.querySelectorAll('[data-action="rem"]').forEach(b=>b.addEventListener('click', e=>{ const id = parseInt(e.currentTarget.dataset.id); delete state.cart[id]; updateCartUI(); }));
+
+      const total = items.reduce((s,it)=>s + it.price * it.qty, 0);
+      el('cartTotal').textContent = format(total);
+      el('cartCount').textContent = items.reduce((s,it)=>s+it.qty,0);
+    }
+
+    // utility toast
+    function showToast(text){
+      const t = document.createElement('div'); t.textContent=text; t.style.position='fixed'; t.style.bottom='22px'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.padding='10px 14px'; t.style.borderRadius='10px'; t.style.boxShadow='var(--shadow)'; t.style.background='white'; t.style.fontWeight='700'; t.style.zIndex=9999; document.body.appendChild(t);
+      setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 400ms'; setTimeout(()=>t.remove(),450); },1600);
+    }
+
+    // run
+    init();
+  </script>
+</body>
+</html>
